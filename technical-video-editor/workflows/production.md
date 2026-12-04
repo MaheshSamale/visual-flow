@@ -1,0 +1,33 @@
+# Production workflow
+
+## Stage 0: capabilities
+
+Follow [capability detection](capability-detection.md). Do not promise unsupported inspection or export.
+
+## Stage 1: source analysis
+
+Inspect available footage and script; report source duration, dimensions, frame rate, audio presence/quality, scene changes, presenter placement/background, dialogue coverage, timing confidence, technical concepts, and candidate visuals. Distinguish observations from inference and unknowns. If tools cannot inspect an item, request a transcript, timecodes, or user notes. Save `source-analysis.md` and retain source media unchanged.
+
+## Stage 2: storyboard approval
+
+Create one scene record per segment using every field in [storyboard guidance](../references/storyboard.md). Check duration continuity and dialogue coverage. Present the report and storyboard; stop until the user explicitly approves the storyboard.
+
+## Stage 3: visual proof of concept
+
+Create one representative scene or visual sample showing typography, colors, motion, presenter layout, code/UI treatment, and a transition. Identify any placeholder assets. Stop for explicit visual approval. If the environment cannot render a sample, provide the closest verifiable preview artifact and describe its limits.
+
+## Stage 4: production
+
+Implement approved scenes using the selected runtime strategy. Keep content, scene metadata, visual configuration, assets, and rendering logic separate. Keep an asset log with source/license/provenance. Use supplied technical material; ask about unresolved factual claims. Update production state as scenes become pending, approved, or rejected.
+
+## Stage 5: scene review
+
+Show scene previews or the best available review artifact in scene-ID order. Accept targeted revisions to timing, layout, typography, animation, assets, captions, and transitions. A rejected scene returns to pending after edits. Do not treat silence as approval.
+
+## Stage 6: final render and QA
+
+Show the render settings and request explicit approval before rendering. Follow [render and QA](render-and-qa.md); report every check as pass, fail, or not available.
+
+## Stage 7: delivery
+
+Deliver only artifacts that exist and have been verified. Include final MP4 if verified, editable project, reusable assets, storyboard, production configuration, usage notes, and QA report as available. Clearly label missing or unrendered deliverables.

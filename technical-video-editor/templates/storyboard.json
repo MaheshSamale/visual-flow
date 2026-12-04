@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source_duration_seconds": null,
+  "timing_confidence": "unknown",
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "start": "00:00:00.000",
+      "end": "00:00:05.000",
+      "duration_seconds": 5,
+      "spoken_dialogue": "",
+      "presenter_treatment": "",
+      "visual_concept": "",
+      "animation_requirements": [],
+      "code_or_ui_demonstration": null,
+      "transition": "",
+      "audio_treatment": "Preserve source voice and meaningful audio",
+      "asset_requirements": [],
+      "status": "pending"
+    }
+  ]
+}

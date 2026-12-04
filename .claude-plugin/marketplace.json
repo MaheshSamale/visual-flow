@@ -1,0 +1,21 @@
+{
+  "name": "technical-video-editor",
+  "owner": {
+    "name": "Mahesh Samale"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for technical video production",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "technical-video-editor",
+      "source": "./technical-video-editor",
+      "description": "Plan and produce technical educational videos from presenter footage and scripts.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Mahesh Samale"
+      }
+    }
+  ]
+}

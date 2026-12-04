@@ -1,0 +1,17 @@
+{
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "frame_rate": 30,
+  "duration_policy": "preserve_source",
+  "format": "mp4",
+  "audio_policy": "preserve_original_voice_and_meaningful_audio",
+  "visual_style": "premium modern technical education",
+  "captions": {
+    "enabled": true,
+    "language": null
+  },
+  "render_strategy": "undetermined_until_capability_check"
+}

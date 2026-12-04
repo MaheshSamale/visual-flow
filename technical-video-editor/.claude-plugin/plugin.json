@@ -1,0 +1,8 @@
+{
+  "name": "technical-video-editor",
+  "description": "Plan and produce technical educational videos from presenter footage and scripts.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Mahesh Samale"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "project_id": "",
+  "created_at": "",
+  "source_files": [],
+  "capability_report": null,
+  "source_analysis_status": "pending",
+  "storyboard_status": "pending_approval",
+  "visual_proof_status": "pending_approval",
+  "final_render_status": "not_started",
+  "preferences": "production-config.json",
+  "scenes": [],
+  "deliverables": [],
+  "privacy_notes": [],
+  "qa_report": null
+}
