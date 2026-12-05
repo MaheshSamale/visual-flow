@@ -75,7 +75,7 @@ def main():
     for item in REQUIRED_FILES:
         if not (PACKAGE / item).is_file():
             add_error(errors, f"missing package file: {item}")
-    for script in ("detect_capabilities.py", "analyze_video.py", "prepare_source_analysis.py", "validate_production.py", "verify_render.py", "audit_security.py", "export_remotion_props.py"):
+    for script in ("detect_capabilities.py", "analyze_video.py", "prepare_source_analysis.py", "validate_production.py", "verify_render.py", "audit_security.py", "export_remotion_props.py", "check_dialogue_coverage.py"):
         package_script = PACKAGE / "scripts" / script
         source_script = ROOT / "scripts" / script
         if not package_script.is_file():
@@ -118,15 +118,36 @@ def main():
     plugin_manifest = PACKAGE / ".claude-plugin/plugin.json"
     if marketplace.is_file() and marketplace in json_data:
         catalog = json_data[marketplace]
-        if not plugin_manifest.is_file():
-            add_error(errors, "marketplace source package lacks .claude-plugin/plugin.json")
-        if not any(entry.get("name") == "technical-video-editor" and entry.get("source") == "./technical-video-editor" for entry in catalog.get("plugins", [])):
-            add_error(errors, "marketplace must reference the local technical-video-editor plugin")
+        if not isinstance(catalog, dict):
+            add_error(errors, "marketplace manifest root must be an object")
+        else:
+            if not plugin_manifest.is_file():
+                add_error(errors, "marketplace source package lacks .claude-plugin/plugin.json")
+            entries = catalog.get("plugins", [])
+            if not isinstance(entries, list) or not any(isinstance(entry, dict) and entry.get("name") == "technical-video-editor" and entry.get("source") == "./technical-video-editor" for entry in entries):
+                add_error(errors, "marketplace must reference the local technical-video-editor plugin")
 
     if plugin_manifest.is_file() and plugin_manifest in json_data:
         plugin = json_data[plugin_manifest]
+        if not isinstance(plugin, dict):
+            add_error(errors, "plugin manifest root must be an object")
+            plugin = {}
         if plugin.get("name") != "technical-video-editor":
             add_error(errors, "plugin manifest name must be technical-video-editor")
+        marketplace_versions = []
+        if marketplace in json_data:
+            catalog = json_data[marketplace]
+            if isinstance(catalog, dict):
+                metadata = catalog.get("metadata", {})
+                marketplace_versions.append(metadata.get("version") if isinstance(metadata, dict) else None)
+                entries = catalog.get("plugins", [])
+                if isinstance(entries, list):
+                    marketplace_versions.extend(item.get("version") for item in entries if isinstance(item, dict) and item.get("name") == "technical-video-editor")
+        versions = [plugin.get("version"), *marketplace_versions]
+        if not all(isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", version) for version in versions):
+            add_error(errors, "plugin and marketplace versions must use semantic version X.Y.Z (optional prerelease suffix)")
+        elif len(set(versions)) != 1:
+            add_error(errors, f"plugin and marketplace versions differ: {', '.join(versions)}")
 
     dist = ROOT / "dist"
     for archive in dist.glob("technical-video-editor-*.zip") if dist.exists() else []:

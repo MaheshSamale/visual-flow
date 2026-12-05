@@ -4,7 +4,7 @@ Contributions should improve the reusable Claude Skill, its workflows, validatio
 
 1. Branch from `stable` using `wip_ms_<feature_name>`.
 2. Make a focused change and update relevant docs/templates.
-3. Run the package validator and relevant checks; describe what was and was not verified.
+3. Run the security audit, package validator, and relevant checks; describe what was and was not verified. Do not expect release preflight to pass while work remains under `Unreleased`.
 4. Use a Conventional Commit message, such as `feat: add storyboard workflow` or `docs: clarify installation`.
 5. Open a pull request into `stable` and wait for review. Do not merge your own unfinished work into `main`.
 

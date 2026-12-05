@@ -15,6 +15,9 @@ from analyze_video import inspect_video
 MAX_FRAMES = 60
 MAX_COLUMNS = 8
 SCENE_EVENT = re.compile(r"lavfi\.scd\.score:\s*([0-9]+(?:\.[0-9]+)?),\s*lavfi\.scd\.time:\s*([0-9]+(?:\.[0-9]+)?)")
+VOLUME_EVENT = re.compile(r"\b(mean_volume|max_volume):\s*(-?(?:[0-9]+(?:\.[0-9]+)?|inf))\s*dB", re.IGNORECASE)
+SILENCE_START = re.compile(r"silence_start:\s*([0-9]+(?:\.[0-9]+)?)")
+SILENCE_END = re.compile(r"silence_end:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
 def detect_scene_changes(video, ffmpeg, threshold, max_scenes):
@@ -50,7 +53,59 @@ def detect_scene_changes(video, ffmpeg, threshold, max_scenes):
     }
 
 
-def prepare(video, output_dir, requested_interval, max_frames, columns, scene_threshold, max_scenes):
+def analyze_audio_signal(video, ffmpeg, has_audio, silence_threshold_db, silence_duration):
+    if not has_audio:
+        return {"status": "not_applicable", "note": "No audio stream was detected."}
+    command = [
+        ffmpeg,
+        "-hide_banner", "-nostats", "-loglevel", "info",
+        "-i", str(video.resolve()),
+        "-vn", "-af", f"volumedetect,silencedetect=noise={silence_threshold_db:.1f}dB:duration={silence_duration:.3f}",
+        "-f", "null", "-",
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
+    except subprocess.TimeoutExpired:
+        return {"status": "unavailable", "error": "audio signal analysis exceeded the 300-second limit"}
+    if result.returncode != 0:
+        return {"status": "unavailable", "error": result.stderr.strip()[-1000:] or "FFmpeg audio filters failed"}
+
+    levels = {}
+    for name, value in VOLUME_EVENT.findall(result.stderr):
+        try:
+            numeric = float(value)
+        except ValueError:
+            numeric = None
+        levels[name] = numeric if numeric is not None and math.isfinite(numeric) else None
+    if "mean_volume" not in levels or "max_volume" not in levels:
+        return {"status": "unavailable", "error": "FFmpeg did not report volume measurements"}
+
+    silences = []
+    open_silence = None
+    for line in result.stderr.splitlines():
+        start_match = SILENCE_START.search(line)
+        end_match = SILENCE_END.search(line)
+        if start_match:
+            open_silence = float(start_match.group(1))
+        if end_match and open_silence is not None:
+            end = float(end_match.group(1))
+            silences.append({"start_seconds_approx": open_silence, "end_seconds_approx": end, "duration_seconds_approx": round(max(0, end - open_silence), 3)})
+            open_silence = None
+    if open_silence is not None:
+        silences.append({"start_seconds_approx": open_silence, "end_seconds_approx": None, "duration_seconds_approx": None})
+
+    return {
+        "status": "estimated",
+        "mean_volume_db": levels["mean_volume"],
+        "max_sample_volume_db": levels["max_volume"],
+        "detected_silence_segments": silences,
+        "silence_threshold_db": silence_threshold_db,
+        "minimum_silence_duration_seconds": silence_duration,
+        "limitation": "Signal levels and thresholded silence only; this does not assess intelligibility, background noise, clipping audibility, voice quality, or synchronization. Listen to the audio before making editorial claims.",
+    }
+
+
+def prepare(video, output_dir, requested_interval, max_frames, columns, scene_threshold, max_scenes, silence_threshold_db, silence_duration):
     ffprobe = shutil.which("ffprobe")
     ffmpeg = shutil.which("ffmpeg")
     if not ffprobe:
@@ -110,6 +165,7 @@ def prepare(video, output_dir, requested_interval, max_frames, columns, scene_th
         }, 1
 
     scene_changes = detect_scene_changes(video, ffmpeg, scene_threshold, max_scenes)
+    audio_signal = analyze_audio_signal(video, ffmpeg, report.get("has_audio", False), silence_threshold_db, silence_duration)
 
     sampled_times = [round(index * interval, 3) for index in range(estimated_frames)]
     report.update({
@@ -123,6 +179,7 @@ def prepare(video, output_dir, requested_interval, max_frames, columns, scene_th
         "visual_content_review": "pending; review the contact sheet with an image-capable tool",
         "speech_transcription": "not performed",
         "scene_change_detection": scene_changes,
+        "audio_signal_analysis": audio_signal,
         "analysis_note": "The contact sheet is a sparse sample; it may miss brief events and is not a full visual review.",
     })
     try:
@@ -148,6 +205,8 @@ def main():
     parser.add_argument("--columns", type=int, default=4, help="contact-sheet columns (1-8, default: 4)")
     parser.add_argument("--scene-threshold", type=float, default=10.0, help="FFmpeg scdet threshold (0-100, default: 10)")
     parser.add_argument("--max-scenes", type=int, default=200, help="maximum scene-change candidates to report (1-500, default: 200)")
+    parser.add_argument("--silence-threshold-db", type=float, default=-50.0, help="audio silence threshold in dB (default: -50)")
+    parser.add_argument("--silence-duration", type=float, default=0.5, help="minimum silence length in seconds (default: 0.5)")
     args = parser.parse_args()
 
     if not args.video.is_file():
@@ -162,8 +221,12 @@ def main():
         result, code = {"status": "error", "error": "scene-threshold must be between 0 and 100"}, 2
     elif not 1 <= args.max_scenes <= 500:
         result, code = {"status": "error", "error": "max-scenes must be between 1 and 500"}, 2
+    elif not math.isfinite(args.silence_threshold_db) or not -80 <= args.silence_threshold_db <= 0:
+        result, code = {"status": "error", "error": "silence-threshold-db must be between -80 and 0"}, 2
+    elif not math.isfinite(args.silence_duration) or not 0.1 <= args.silence_duration <= 30:
+        result, code = {"status": "error", "error": "silence-duration must be between 0.1 and 30 seconds"}, 2
     else:
-        result, code = prepare(args.video, args.output_dir, args.interval, args.max_frames, args.columns, args.scene_threshold, args.max_scenes)
+        result, code = prepare(args.video, args.output_dir, args.interval, args.max_frames, args.columns, args.scene_threshold, args.max_scenes, args.silence_threshold_db, args.silence_duration)
 
     print(json.dumps(result, indent=2))
     return code

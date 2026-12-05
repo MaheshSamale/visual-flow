@@ -7,7 +7,9 @@ Technical Video Editor is an installable Claude Skill for planning and producing
 - A staged production workflow with explicit storyboard, visual, and final-render approval gates.
 - Local video metadata and contact-sheet helpers when FFmpeg/ffprobe are available.
 - Optional heuristic scene-change candidates to guide source review.
+- Objective audio level and thresholded-silence estimates when the source contains audio.
 - Storyboard and production-state validation.
+- Timed transcript-to-storyboard dialogue coverage reports.
 - Reusable visual-system and proof-of-concept templates.
 - An optional Remotion project starter for compatible, authorized local environments.
 - A gated exporter that maps approved storyboard timing into Remotion props while retaining the source scene records.
@@ -17,7 +19,7 @@ The Skill preserves original presenter audio by default, avoids invented technic
 
 ## Install
 
-- **Claude.ai:** Upload `dist/technical-video-editor-v0.1.0.zip` through **Customize → Skills → Create skill → Upload a skill**.
+- **Claude.ai:** Upload the generated `dist/technical-video-editor-v<version>.zip` through **Customize → Skills → Create skill → Upload a skill**.
 - **Claude Code:** Follow [installation instructions](INSTALLATION.md) to add the repository marketplace or load a local development copy.
 
 In Claude Code, install directly with `/plugin install technical-video-editor --marketplace MaheshSamale/visual-flow`.

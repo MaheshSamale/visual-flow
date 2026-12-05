@@ -10,10 +10,12 @@ Requires Python 3.9 or newer. The package scripts use only the Python standard l
 
 ```sh
 python3 scripts/validate_package.py
+python3 scripts/audit_security.py
 python3 scripts/build_skill_zip.py
+python3 scripts/check_release.py
 ```
 
-The validator checks package layout, YAML frontmatter keys, JSON syntax, internal Markdown links, plugin skill consistency, and ZIP layout when a ZIP is present. `build_skill_zip.py` validates before writing a versioned ZIP to `dist/`.
+The validator checks package layout, YAML frontmatter keys, JSON syntax, internal Markdown links, plugin skill consistency, aligned manifest versions, and ZIP layout when a ZIP is present. `build_skill_zip.py` validates before writing a ZIP to `dist/`, deriving its filename from the plugin manifest. `check_release.py` is a read-only readiness check; it intentionally blocks while the changelog still has `Unreleased` entries.
 
 If installed, `claude plugin validate ./technical-video-editor` provides an additional official validation step. It is not required by the dependency-free validator.
 

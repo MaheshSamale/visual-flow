@@ -17,6 +17,7 @@ From the repository root:
 python3 scripts/audit_security.py
 python3 scripts/validate_package.py
 python3 scripts/build_skill_zip.py
+python3 scripts/check_release.py
 claude plugin validate ./technical-video-editor
 claude plugin validate .
 ```

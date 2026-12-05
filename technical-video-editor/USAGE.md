@@ -22,8 +22,9 @@ Run these from a local clone when Python and the stated tools are available:
 ```text
 python3 scripts/detect_capabilities.py
 python3 scripts/analyze_video.py /path/to/source.mp4
-python3 scripts/prepare_source_analysis.py /path/to/source.mp4 /path/to/project/source-analysis --scene-threshold 10 --max-scenes 200
+python3 scripts/prepare_source_analysis.py /path/to/source.mp4 /path/to/project/source-analysis --scene-threshold 10 --max-scenes 200 --silence-threshold-db -50 --silence-duration 0.5
 python3 scripts/validate_production.py /path/to/project/storyboard.json --state /path/to/project/production-state.json
+python3 scripts/check_dialogue_coverage.py /path/to/project/storyboard.json /path/to/project/transcript.vtt
 python3 scripts/export_remotion_props.py /path/to/project/storyboard.json /path/to/project/production-state.json /path/to/project/production-config.json --captions /path/to/project/captions.vtt --output /path/to/project/props.json
 python3 scripts/verify_render.py /path/to/project/final.mp4 --config /path/to/project/production-config.json --expected-duration 60 --expect-audio yes
 python3 scripts/audit_security.py

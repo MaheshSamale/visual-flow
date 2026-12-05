@@ -8,11 +8,11 @@ This roadmap tracks coding completeness for the reusable Claude Skill described 
 
 ## 2. Source analysis — `wip_ms_video_analysis`
 
-**Foundation implemented; analysis remains partial.** Local ffprobe metadata and sparse contact-sheet preparation are available. Speech transcription, automated scene-change detection, audio-quality listening, and source/script coverage analysis remain dependent on available tools or user-supplied annotations.
+**Local technical analysis implemented; editorial analysis remains partial.** Local ffprobe metadata, sparse contact sheets, FFmpeg scene-change candidates, and objective audio-level/silence measurements are available. Speech transcription, listening-based quality review, and presenter-framing assessment remain dependent on available tools or user-supplied annotations. A separate timed transcript-to-storyboard checker measures text coverage without claiming speech recognition.
 
 ## 3. Storyboard and state — `wip_ms_storyboard`
 
-**Validation foundation implemented.** Required scene fields, timestamp/duration arithmetic, ordering, continuity exceptions, statuses, and production-state scene references are checked. Dialogue coverage remains an editorial review; approval is enforced by workflow instructions, not an immutable approval-history log.
+**Validation foundation implemented.** Required scene fields, timestamp/duration arithmetic, ordering, continuity exceptions, statuses, production-state scene references, and timed transcript text coverage are checked. Editorial review is still needed for intentional edits and boundary cues; approval is enforced by workflow instructions, not an immutable approval-history log.
 
 ## 4. Visual proof of concept — `wip_ms_visual_design`
 
@@ -28,4 +28,4 @@ This roadmap tracks coding completeness for the reusable Claude Skill described 
 
 ## 7. Distribution and release — `wip_ms_documentation`
 
-**Documentation and local packaging implemented; distribution validation remains open.** Usage, architecture, development, release, security, and installation docs plus a validated development ZIP are present. Claude CLI manifest checks pass; interactive Claude.ai upload and marketplace installation still need maintainer validation. Do not publish or promote to `main` without explicit approval.
+**Documentation and automated release preflight implemented; distribution validation remains open.** The ZIP builder now derives its filename from the plugin version; validation checks marketplace/plugin version agreement, and `scripts/check_release.py` reports automated checks plus manual gates. Claude CLI checks pass. The current preflight correctly blocks publication while `Unreleased` notes remain. Interactive Claude.ai upload, clean-client marketplace installation, and maintainer branch review still need completion.

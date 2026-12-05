@@ -18,7 +18,7 @@ Help the user turn presenter footage and a matching script into a technically ac
 
 ## Run the production stages
 
-Follow [the production workflow](workflows/production.md) in order. Produce a source-analysis report with observed facts, inferences, and unknowns; when local FFmpeg and ffprobe are available, use `scripts/prepare_source_analysis.py` to prepare metadata and a sparse contact sheet for review. Do not treat the sheet as full visual analysis. Then create a timestamped storyboard with every required scene field and run `scripts/validate_production.py` to check timing and scene state. Pause for explicit approval of the storyboard before producing scenes. Create a representative visual proof of concept and pause for approval before full production. For Remotion projects, run `scripts/export_remotion_props.py` only after storyboard and visual-proof approval; it maps supplied SRT/WebVTT cues but does not transcribe speech or infer code, diagrams, or transitions. Track every scene as pending, approved, or rejected. Request final-render approval before rendering.
+Follow [the production workflow](workflows/production.md) in order. Produce a source-analysis report with observed facts, inferences, and unknowns; when local FFmpeg and ffprobe are available, use `scripts/prepare_source_analysis.py` to prepare metadata and a sparse contact sheet for review. Do not treat the sheet as full visual analysis. Then create a timestamped storyboard with every required scene field and run `scripts/validate_production.py` to check timing and scene state. If timed subtitles are provided, run `scripts/check_dialogue_coverage.py` for text alignment and review omissions editorially. Pause for explicit approval of the storyboard before producing scenes. Create a representative visual proof of concept and pause for approval before full production. For Remotion projects, run `scripts/export_remotion_props.py` only after storyboard and visual-proof approval; it maps supplied SRT/WebVTT cues but does not transcribe speech or infer code, diagrams, or transitions. Track every scene as pending, approved, or rejected. Request final-render approval before rendering.
 
 Read [storyboard guidance](references/storyboard.md) when writing or revising scenes, and [visual design guidance](references/visual-design.md) when preparing a proof of concept. Use the supplied templates in `templates/` for repeatable state, visual systems, and deliverables.
 
@@ -37,6 +37,7 @@ Before saying an MP4 is finished, verify that the file exists and is non-empty, 
 - [Render and QA](workflows/render-and-qa.md)
 - [Render verification helper](scripts/verify_render.py)
 - [Approved storyboard to Remotion props helper](scripts/export_remotion_props.py)
+- [Dialogue coverage checker](scripts/check_dialogue_coverage.py)
 - [Visual design guidance](references/visual-design.md)
 - [Storyboard template](templates/storyboard.json)
 - [Visual-system template](templates/visual-system.json)

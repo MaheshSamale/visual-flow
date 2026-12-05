@@ -11,12 +11,12 @@ Creators making programming lessons, product walkthroughs, technical explainers,
 - Structured source analysis and timestamped storyboard planning.
 - Required approval gates before visual production and final rendering.
 - Runtime capability report and render strategy selection.
-- Reusable scene state, templates, QA checklist, and validation/package scripts.
+- Reusable scene state, transcript-to-storyboard coverage, visual templates, render QA, and release checks.
 - Privacy-first guidance: media stays in the current environment unless the user explicitly consents to a transfer.
 
 ## Install
 
-For Claude.ai, upload `technical-video-editor-v0.1.0.zip` through **Customize → Skills → Create skill → Upload a skill**. See [INSTALLATION.md](INSTALLATION.md). For Claude Code, add this repository as a marketplace and install `technical-video-editor`; see [INSTALLATION.md](INSTALLATION.md).
+For Claude.ai, upload `dist/technical-video-editor-v<version>.zip` through **Customize → Skills → Create skill → Upload a skill**. The ZIP builder uses the plugin manifest version. See [INSTALLATION.md](INSTALLATION.md). For Claude Code, add this repository as a marketplace and install `technical-video-editor`; see [INSTALLATION.md](INSTALLATION.md).
 
 ## Example prompts
 
