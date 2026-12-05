@@ -18,7 +18,7 @@ Help the user turn presenter footage and a matching script into a technically ac
 
 ## Run the production stages
 
-Follow [the production workflow](workflows/production.md) in order. Produce a source-analysis report with observed facts, inferences, and unknowns, then a timestamped storyboard with every required scene field. Pause for explicit approval of the storyboard before producing scenes. Create a representative visual proof of concept and pause for approval before full production. Track every scene as pending, approved, or rejected. Request final-render approval before rendering.
+Follow [the production workflow](workflows/production.md) in order. Produce a source-analysis report with observed facts, inferences, and unknowns; when local FFmpeg and ffprobe are available, use `scripts/prepare_source_analysis.py` to prepare metadata and a sparse contact sheet for review. Do not treat the sheet as full visual analysis. Then create a timestamped storyboard with every required scene field. Pause for explicit approval of the storyboard before producing scenes. Create a representative visual proof of concept and pause for approval before full production. Track every scene as pending, approved, or rejected. Request final-render approval before rendering.
 
 Read [storyboard guidance](references/storyboard.md) when writing or revising scenes. Use the supplied templates in `templates/` for repeatable state and deliverables.
 

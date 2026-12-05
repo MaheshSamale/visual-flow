@@ -6,7 +6,7 @@ Follow [capability detection](capability-detection.md). Do not promise unsupport
 
 ## Stage 1: source analysis
 
-Inspect available footage and script; report source duration, dimensions, frame rate, audio presence/quality, scene changes, presenter placement/background, dialogue coverage, timing confidence, technical concepts, and candidate visuals. When local execution and ffprobe are available, `scripts/analyze_video.py` can collect container metadata without uploading, rendering, or claiming to inspect frames or transcribe speech. Distinguish observations from inference and unknowns. If tools cannot inspect an item, request a transcript, timecodes, or user notes. Use [the source-analysis template](../templates/source-analysis.md) and retain source media unchanged.
+Inspect available footage and script; report source duration, dimensions, frame rate, audio presence/quality, scene changes, presenter placement/background, dialogue coverage, timing confidence, technical concepts, and candidate visuals. When local execution and FFmpeg/ffprobe are available, `scripts/prepare_source_analysis.py` creates a metadata JSON report and a sparse local contact sheet; use it to guide a human or image-capable visual review. It does not transcribe speech or detect scene changes. For metadata alone, `scripts/analyze_video.py` avoids rendering. Distinguish observations from inference and unknowns. If tools cannot inspect an item, request a transcript, timecodes, or user notes. Use [the source-analysis template](../templates/source-analysis.md) and retain source media unchanged.
 
 ## Stage 2: storyboard approval
 

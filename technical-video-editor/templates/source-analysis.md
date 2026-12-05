@@ -5,6 +5,8 @@
 - Video file name:
 - Script/transcript source:
 - Inspection tools actually used:
+- Metadata report path (if generated):
+- Contact sheet path and approximate sampled timestamps (if generated):
 - Analysis date:
 - Limitations:
 
