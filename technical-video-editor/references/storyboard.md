@@ -6,6 +6,7 @@ Every scene needs a stable ID, start and end timestamps, duration, spoken dialog
 
 - Derive timing from source media or an explicitly supplied transcript with timecodes. If timing is estimated, mark it as estimated and ask for confirmation.
 - Use contiguous ranges unless the edit intentionally includes a gap, overlap, or removed section; explain those choices.
+- When a scene creates an intentional gap or overlap, add a non-empty `edit_decision` to that scene (or the adjoining scene) explaining why.
 - Keep dialogue verbatim unless the user requests a rewrite. Mark proposed edits separately from source speech.
 - Preserve meaningful pauses, emphasis, and breathing room where they support comprehension.
 
@@ -20,3 +21,5 @@ Every scene needs a stable ID, start and end timestamps, duration, spoken dialog
 ## Required scene record
 
 `scene_id`, `start`, `end`, `duration_seconds`, `spoken_dialogue`, `presenter_treatment`, `visual_concept`, `animation_requirements`, `code_or_ui_demonstration`, `transition`, `audio_treatment`, `asset_requirements`, and `status`.
+
+`edit_decision` is optional for continuous edits and required to explain a detected gap or overlap. Run `scripts/validate_production.py storyboard.json --state production-state.json` after editing a project to check required fields, timestamp/duration agreement, continuity exceptions, scene statuses, and state references.

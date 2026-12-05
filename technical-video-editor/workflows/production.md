@@ -10,7 +10,7 @@ Inspect available footage and script; report source duration, dimensions, frame 
 
 ## Stage 2: storyboard approval
 
-Create one scene record per segment using every field in [storyboard guidance](../references/storyboard.md). Check duration continuity and dialogue coverage. Present the report and storyboard; stop until the user explicitly approves the storyboard.
+Create one scene record per segment using every field in [storyboard guidance](../references/storyboard.md). Run `scripts/validate_production.py <storyboard.json> --state <production-state.json>` to check scene fields, timing arithmetic, unexplained gaps/overlaps, statuses, and state references. Check dialogue coverage as part of editorial review. Present the report and storyboard; stop until the user explicitly approves the storyboard.
 
 ## Stage 3: visual proof of concept
 
