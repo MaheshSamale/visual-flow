@@ -68,6 +68,9 @@ def main():
     for item in REQUIRED:
         if not (PACKAGE / item).exists():
             add_error(errors, f"missing package item: {item}")
+    for script in ("detect_capabilities.py", "analyze_video.py"):
+        if not (PACKAGE / "scripts" / script).is_file():
+            add_error(errors, f"missing package script: scripts/{script}")
     skills = [PACKAGE / "SKILL.md", PACKAGE / "skills/technical-video-editor/SKILL.md"]
     for skill in skills:
         if skill.is_file():

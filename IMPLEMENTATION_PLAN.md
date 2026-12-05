@@ -8,7 +8,7 @@ Current branch. Establish the installable package, progressive-disclosure layout
 
 ## 2. Source analysis — `wip_ms_video_analysis`
 
-Build repeatable analysis artifacts for footage, script coverage, dialogue timing, scene boundaries, framing, background, and audio. Record evidence and confidence, use available tools only, and request source annotations when inspection is unsupported.
+Extend the initial metadata-only ffprobe helper into repeatable analysis artifacts for footage, script coverage, dialogue timing, scene boundaries, framing, background, and audio. Record evidence and confidence, use available tools only, and request source annotations when inspection is unsupported.
 
 ## 3. Storyboard and state — `wip_ms_storyboard`
 

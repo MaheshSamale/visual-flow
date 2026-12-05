@@ -4,7 +4,7 @@ The repository keeps the installable Skill self-contained in `technical-video-ed
 
 ## Progressive disclosure
 
-`SKILL.md` contains core behavior and a resource map. Detailed procedures live in `workflows/`, domain guidance in `references/`, and editable starting points in `templates/`. Runtime capability inspection and package validation are small Python scripts with no third-party runtime dependency.
+`SKILL.md` contains core behavior and a resource map. Detailed procedures live in `workflows/`, domain guidance in `references/`, and editable starting points in `templates/`. Runtime capability inspection, metadata-only video inspection, and package validation are small Python scripts with no third-party runtime dependency.
 
 ## Production state
 
