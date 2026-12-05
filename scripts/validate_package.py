@@ -11,6 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "technical-video-editor"
 REQUIRED = ["SKILL.md", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "references", "templates", "workflows", "scripts", "assets"]
+REQUIRED_FILES = [
+    "USAGE.md", "ARCHITECTURE.md", "DEVELOPMENT.md", "RELEASE.md", "SECURITY.md",
+    "references/visual-design.md", "templates/visual-system.json", "templates/visual-proof-of-concept.html",
+]
 
 
 def add_error(errors, message):
@@ -68,9 +72,20 @@ def main():
     for item in REQUIRED:
         if not (PACKAGE / item).exists():
             add_error(errors, f"missing package item: {item}")
-    for script in ("detect_capabilities.py", "analyze_video.py", "prepare_source_analysis.py", "validate_production.py"):
-        if not (PACKAGE / "scripts" / script).is_file():
+    for item in REQUIRED_FILES:
+        if not (PACKAGE / item).is_file():
+            add_error(errors, f"missing package file: {item}")
+    for script in ("detect_capabilities.py", "analyze_video.py", "prepare_source_analysis.py", "validate_production.py", "verify_render.py", "audit_security.py", "export_remotion_props.py"):
+        package_script = PACKAGE / "scripts" / script
+        source_script = ROOT / "scripts" / script
+        if not package_script.is_file():
             add_error(errors, f"missing package script: scripts/{script}")
+        elif source_script.is_file() and package_script.read_bytes() != source_script.read_bytes():
+            add_error(errors, f"packaged script differs from development copy: scripts/{script}")
+    remotion_project = PACKAGE / "templates/remotion-project"
+    for item in ("package.json", "tsconfig.json", "README.md", ".gitignore", "public/README.md", "src/index.tsx", "src/Root.tsx", "src/TechnicalExplainer.tsx"):
+        if not (remotion_project / item).is_file():
+            add_error(errors, f"missing Remotion starter file: templates/remotion-project/{item}")
     skills = [PACKAGE / "SKILL.md", PACKAGE / "skills/technical-video-editor/SKILL.md"]
     for skill in skills:
         if skill.is_file():
@@ -82,6 +97,7 @@ def main():
         plugin_text = skills[1].read_text(encoding="utf-8")
         for folder in ("workflows", "references", "templates", "scripts"):
             plugin_text = plugin_text.replace(f"../../{folder}/", f"{folder}/")
+        plugin_text = plugin_text.replace("../../SECURITY.md", "SECURITY.md")
         if canonical_text != plugin_text:
             add_error(errors, "standalone and plugin SKILL.md copies differ beyond relative path adjustments")
 

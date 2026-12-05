@@ -5,6 +5,7 @@
 - Verification date:
 - Approved render configuration:
 - Render strategy:
+- Automated verifier command and JSON evidence path:
 
 | Check | Status (pass/fail/not available) | Evidence or notes |
 |---|---|---|

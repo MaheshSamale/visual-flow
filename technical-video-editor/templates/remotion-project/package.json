@@ -1,0 +1,21 @@
+{
+  "name": "technical-video-edit-project",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Editable local Remotion starter for Technical Video Editor projects",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx TechnicalExplainer out/final.mp4 --overwrite=false"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.8.3"
+  }
+}

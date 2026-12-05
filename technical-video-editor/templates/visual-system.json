@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "canvas": {
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "safe_margin_percent": 7
+  },
+  "palette": {
+    "background": "#10131B",
+    "surface": "#191F2B",
+    "surface_elevated": "#242C3A",
+    "text_primary": "#F5F7FC",
+    "text_secondary": "#A7B1C2",
+    "accent_primary": "#9CF2D0",
+    "accent_secondary": "#A8B8FF",
+    "warning": "#FFC978"
+  },
+  "typography": {
+    "display": "system sans-serif, bold",
+    "body": "system sans-serif, regular",
+    "technical": "system monospace",
+    "mobile_minimum_px_at_1080_width": 30
+  },
+  "motion": {
+    "character": "calm, purposeful, ease-out",
+    "default_transition": "short cross-dissolve",
+    "avoid": ["continuous decorative motion", "rapid flashing", "motion that competes with speech"]
+  },
+  "accessibility": {
+    "captions_enabled": true,
+    "captions_avoid_presenter_face": true,
+    "color_is_not_the_only_status_cue": true,
+    "respect_reduced_motion": true
+  },
+  "placeholder_policy": "Replace sample copy and presenter placeholder with approved project content before production."
+}

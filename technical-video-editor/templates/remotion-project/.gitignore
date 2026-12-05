@@ -1,0 +1,12 @@
+node_modules/
+out/
+.env
+.env.*
+public/*.mp4
+public/*.mov
+public/*.m4v
+public/*.mkv
+public/*.webm
+public/*.wav
+public/*.mp3
+public/*.aac

@@ -4,6 +4,7 @@
 import argparse
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -13,9 +14,43 @@ from analyze_video import inspect_video
 
 MAX_FRAMES = 60
 MAX_COLUMNS = 8
+SCENE_EVENT = re.compile(r"lavfi\.scd\.score:\s*([0-9]+(?:\.[0-9]+)?),\s*lavfi\.scd\.time:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
-def prepare(video, output_dir, requested_interval, max_frames, columns):
+def detect_scene_changes(video, ffmpeg, threshold, max_scenes):
+    command = [
+        ffmpeg,
+        "-hide_banner", "-nostats", "-loglevel", "info",
+        "-i", str(video.resolve()),
+        "-vf", f"scdet=threshold={threshold:.3f}:sc_pass=1",
+        "-frames:v", str(max_scenes + 1),
+        "-an", "-f", "null", "-",
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
+    except subprocess.TimeoutExpired:
+        return {"status": "unavailable", "error": "scene-change estimation exceeded the 300-second limit"}
+    points = [
+        {"timestamp_seconds_approx": float(match.group(2)), "score": float(match.group(1))}
+        for match in SCENE_EVENT.finditer(result.stderr)
+    ]
+    if result.returncode != 0:
+        return {
+            "status": "unavailable",
+            "error": result.stderr.strip()[-1000:] or "FFmpeg scene-change filter failed",
+        }
+    truncated = len(points) > max_scenes
+    return {
+        "status": "estimated",
+        "threshold": threshold,
+        "threshold_scale": "FFmpeg scdet percentage (0-100)",
+        "scene_change_points": points[:max_scenes],
+        "truncated": truncated,
+        "limitation": "Heuristic cut candidates only; fades, motion, flashes, or similar frames may be missed or misclassified. Review against the video and contact sheet.",
+    }
+
+
+def prepare(video, output_dir, requested_interval, max_frames, columns, scene_threshold, max_scenes):
     ffprobe = shutil.which("ffprobe")
     ffmpeg = shutil.which("ffmpeg")
     if not ffprobe:
@@ -45,7 +80,7 @@ def prepare(video, output_dir, requested_interval, max_frames, columns):
     if contact_sheet.exists() or report_path.exists():
         return {"status": "error", "error": "output files already exist; choose a new output directory"}, 2
 
-    interval = max(requested_interval, duration / max_frames)
+    interval = min(duration, max(requested_interval, duration / max_frames))
     estimated_frames = min(max_frames, max(1, math.ceil(duration / interval)))
     rows = math.ceil(estimated_frames / columns)
     filter_graph = (
@@ -60,6 +95,7 @@ def prepare(video, output_dir, requested_interval, max_frames, columns):
         "-i", str(video.resolve()),
         "-vf", filter_graph,
         "-frames:v", "1",
+        "-pix_fmt", "yuvj420p",
         str(contact_sheet),
     ]
     try:
@@ -73,6 +109,8 @@ def prepare(video, output_dir, requested_interval, max_frames, columns):
             "error": result.stderr.strip()[:1000] or "ffmpeg did not create the contact sheet",
         }, 1
 
+    scene_changes = detect_scene_changes(video, ffmpeg, scene_threshold, max_scenes)
+
     sampled_times = [round(index * interval, 3) for index in range(estimated_frames)]
     report.update({
         "source_name": video.name,
@@ -84,7 +122,7 @@ def prepare(video, output_dir, requested_interval, max_frames, columns):
         "actual_sample_interval_seconds_approx": round(interval, 3),
         "visual_content_review": "pending; review the contact sheet with an image-capable tool",
         "speech_transcription": "not performed",
-        "scene_change_detection": "not performed",
+        "scene_change_detection": scene_changes,
         "analysis_note": "The contact sheet is a sparse sample; it may miss brief events and is not a full visual review.",
     })
     try:
@@ -108,6 +146,8 @@ def main():
     parser.add_argument("--interval", type=float, default=15.0, help="requested sample spacing in seconds (default: 15)")
     parser.add_argument("--max-frames", type=int, default=36, help="maximum contact-sheet samples (1-60, default: 36)")
     parser.add_argument("--columns", type=int, default=4, help="contact-sheet columns (1-8, default: 4)")
+    parser.add_argument("--scene-threshold", type=float, default=10.0, help="FFmpeg scdet threshold (0-100, default: 10)")
+    parser.add_argument("--max-scenes", type=int, default=200, help="maximum scene-change candidates to report (1-500, default: 200)")
     args = parser.parse_args()
 
     if not args.video.is_file():
@@ -118,8 +158,12 @@ def main():
         result, code = {"status": "error", "error": f"max-frames must be between 1 and {MAX_FRAMES}"}, 2
     elif not 1 <= args.columns <= MAX_COLUMNS:
         result, code = {"status": "error", "error": f"columns must be between 1 and {MAX_COLUMNS}"}, 2
+    elif not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 100:
+        result, code = {"status": "error", "error": "scene-threshold must be between 0 and 100"}, 2
+    elif not 1 <= args.max_scenes <= 500:
+        result, code = {"status": "error", "error": "max-scenes must be between 1 and 500"}, 2
     else:
-        result, code = prepare(args.video, args.output_dir, args.interval, args.max_frames, args.columns)
+        result, code = prepare(args.video, args.output_dir, args.interval, args.max_frames, args.columns, args.scene_threshold, args.max_scenes)
 
     print(json.dumps(result, indent=2))
     return code

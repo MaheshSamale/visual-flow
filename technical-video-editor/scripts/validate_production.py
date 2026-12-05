@@ -50,7 +50,7 @@ def load_json(path, errors):
 def validate_storyboard(path, data, errors):
     if not isinstance(data, dict):
         errors.append(f"{path}: storyboard root must be an object")
-        return set()
+        return {}
     if data.get("version") != 1:
         errors.append(f"{path}: version must be 1")
     confidence = data.get("timing_confidence")
@@ -68,7 +68,7 @@ def validate_storyboard(path, data, errors):
     scenes = data.get("scenes")
     if not isinstance(scenes, list) or not scenes:
         errors.append(f"{path}: scenes must be a non-empty array")
-        return set()
+        return {}
 
     ids = set()
     parsed = []

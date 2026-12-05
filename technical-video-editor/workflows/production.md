@@ -6,7 +6,7 @@ Follow [capability detection](capability-detection.md). Do not promise unsupport
 
 ## Stage 1: source analysis
 
-Inspect available footage and script; report source duration, dimensions, frame rate, audio presence/quality, scene changes, presenter placement/background, dialogue coverage, timing confidence, technical concepts, and candidate visuals. When local execution and FFmpeg/ffprobe are available, `scripts/prepare_source_analysis.py` creates a metadata JSON report and a sparse local contact sheet; use it to guide a human or image-capable visual review. It does not transcribe speech or detect scene changes. For metadata alone, `scripts/analyze_video.py` avoids rendering. Distinguish observations from inference and unknowns. If tools cannot inspect an item, request a transcript, timecodes, or user notes. Use [the source-analysis template](../templates/source-analysis.md) and retain source media unchanged.
+Inspect available footage and script; report source duration, dimensions, frame rate, audio presence/quality, scene changes, presenter placement/background, dialogue coverage, timing confidence, technical concepts, and candidate visuals. When local execution and FFmpeg/ffprobe are available, `scripts/prepare_source_analysis.py` creates a metadata JSON report, sparse local contact sheet, and heuristic scene-change candidates when the FFmpeg filter is supported. Review candidates against the source; they are not editorial scene labels. It does not transcribe speech or assess audio quality. For metadata alone, `scripts/analyze_video.py` avoids rendering. Distinguish observations from inference and unknowns. If tools cannot inspect an item, request a transcript, timecodes, or user notes. Use [the source-analysis template](../templates/source-analysis.md) and retain source media unchanged.
 
 ## Stage 2: storyboard approval
 
@@ -14,11 +14,11 @@ Create one scene record per segment using every field in [storyboard guidance](.
 
 ## Stage 3: visual proof of concept
 
-Create one representative scene or visual sample showing typography, colors, motion, presenter layout, code/UI treatment, and a transition. Identify any placeholder assets. Stop for explicit visual approval. If the environment cannot render a sample, provide the closest verifiable preview artifact and describe its limits.
+Use [visual design guidance](../references/visual-design.md) and adapt [the visual-system template](../templates/visual-system.json) to the approved project direction. Create one representative scene or visual sample showing typography, colors, motion, presenter layout, code/UI treatment, and a transition. The [self-contained HTML preview](../templates/visual-proof-of-concept.html) is a design reference and fallback artifact; label it as a template, not a rendered scene. Identify any placeholder assets. Stop for explicit visual approval before applying the look to full production. If the environment cannot render a sample, provide the closest verifiable preview artifact and describe its limits.
 
 ## Stage 4: production
 
-Implement approved scenes using the selected runtime strategy. Keep content, scene metadata, visual configuration, assets, and rendering logic separate. Keep an asset log with source/license/provenance. Use supplied technical material; ask about unresolved factual claims. Update production state as scenes become pending, approved, or rejected.
+Implement approved scenes using the selected runtime strategy. When Remotion is supported and authorized, adapt the optional [Remotion starter project](../templates/remotion-project/README.md). After storyboard and visual-proof approvals, `scripts/export_remotion_props.py` can create first-pass timing and visual-concept props while retaining each source scene. It can map cues from a supplied SRT or WebVTT file, but does not transcribe speech or infer caption timing, code, diagrams, or transitions. Keep content, scene metadata, visual configuration, assets, and rendering logic separate. Keep an asset log with source/license/provenance. Use supplied technical material; ask about unresolved factual claims. Update production state as scenes become pending, approved, or rejected.
 
 ## Stage 5: scene review
 
@@ -26,7 +26,7 @@ Show scene previews or the best available review artifact in scene-ID order. Acc
 
 ## Stage 6: final render and QA
 
-Show the render settings and request explicit approval before rendering. Follow [render and QA](render-and-qa.md); report every check as pass, fail, or not available.
+Show the render settings and request explicit approval before rendering. Follow [render and QA](render-and-qa.md); when available, run `scripts/verify_render.py` against the produced file and report every check as pass, fail, or not available.
 
 ## Stage 7: delivery
 
